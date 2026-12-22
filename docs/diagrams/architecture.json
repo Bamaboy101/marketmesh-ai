@@ -1,0 +1,274 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "MarketMesh AI architecture",
+  "locale": "en",
+  "output": ".archify/architecture/architecture.html",
+  "quality_profile": "showcase",
+  "repository": {
+   "url": "https://github.com/Bamaboy101/marketmesh-ai",
+   "revision": "972c4da9ddf1c755c919f07735ba825c884d4f51"
+  }
+ },
+ "layout": {
+  "mode": "auto"
+ },
+ "components": [
+  {
+   "id": "pages",
+   "type": "cloud",
+   "label": "GitHub Pages",
+   "sublabel": "Serves index.html",
+   "sources": [
+    {
+     "path": ".github/workflows/pages.yml",
+     "line": 37,
+     "end_line": 55
+    }
+   ]
+  },
+  {
+   "id": "browser",
+   "type": "frontend",
+   "label": "Browser app",
+   "sublabel": "React from CDN",
+   "sources": [
+    {
+     "path": "apps/web/index.html",
+     "line": 8,
+     "end_line": 9
+    },
+    {
+     "path": "apps/web/index.html",
+     "line": 28,
+     "end_line": 58
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "type": "security",
+   "label": "Edge guard",
+   "sublabel": "Session and limits",
+   "sources": [
+    {
+     "path": "apps/api/src/guard.ts",
+     "line": 68,
+     "end_line": 112
+    }
+   ]
+  },
+  {
+   "id": "api",
+   "type": "backend",
+   "label": "Hono API",
+   "sublabel": "Routes in index.ts",
+   "sources": [
+    {
+     "path": "apps/api/src/index.ts",
+     "line": 86,
+     "end_line": 92
+    },
+    {
+     "path": "apps/api/src/index.ts",
+     "line": 152,
+     "end_line": 157
+    }
+   ]
+  },
+  {
+   "id": "rules",
+   "type": "backend",
+   "label": "Signal rules",
+   "sublabel": "rsi14 and ma-cross",
+   "sources": [
+    {
+     "path": "apps/api/src/index.ts",
+     "line": 24,
+     "end_line": 76
+    }
+   ]
+  },
+  {
+   "id": "binance",
+   "type": "external",
+   "label": "Binance API",
+   "sublabel": "One minute candles",
+   "sources": [
+    {
+     "path": "apps/api/src/index.ts",
+     "line": 161,
+     "end_line": 182
+    }
+   ]
+  },
+  {
+   "id": "fixture",
+   "type": "backend",
+   "label": "Demo fixture",
+   "sublabel": "Synthetic candles",
+   "sources": [
+    {
+     "path": "apps/api/src/index.ts",
+     "line": 184,
+     "end_line": 211
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "type": "database",
+   "label": "Cloudflare D1",
+   "sublabel": "Signals and alerts",
+   "sources": [
+    {
+     "path": "apps/api/schema.sql",
+     "line": 19,
+     "end_line": 40
+    },
+    {
+     "path": "apps/api/src/index.ts",
+     "line": 216,
+     "end_line": 234
+    }
+   ]
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "region",
+   "label": "Cloudflare Worker",
+   "wraps": [
+    "guard",
+    "api",
+    "rules",
+    "fixture"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "from": "pages",
+   "to": "browser",
+   "label": "Serves page",
+   "citations": [
+    {
+     "path": ".github/workflows/pages.yml",
+     "line": 37,
+     "end_line": 55
+    }
+   ],
+   "id": "serve"
+  },
+  {
+   "from": "browser",
+   "to": "guard",
+   "label": "HTTPS calls",
+   "citations": [
+    {
+     "path": "apps/web/index.html",
+     "line": 40,
+     "end_line": 51
+    }
+   ],
+   "variant": "emphasis",
+   "id": "call",
+   "detail": "Every call sends the anonymous `x-demo-session` header when one is stored."
+  },
+  {
+   "from": "guard",
+   "to": "api",
+   "label": "Admitted",
+   "citations": [
+    {
+     "path": "apps/api/src/guard.ts",
+     "line": 110,
+     "end_line": 112
+    }
+   ],
+   "variant": "emphasis",
+   "id": "admit",
+   "detail": "A body over 512 KiB gets 413 and more than 120 requests a minute gets 429."
+  },
+  {
+   "from": "api",
+   "to": "binance",
+   "label": "Fetch candles",
+   "citations": [
+    {
+     "path": "apps/api/src/index.ts",
+     "line": 161,
+     "end_line": 182
+    }
+   ],
+   "id": "fetch"
+  },
+  {
+   "from": "api",
+   "to": "fixture",
+   "label": "Fetch failed",
+   "citations": [
+    {
+     "path": "apps/api/src/index.ts",
+     "line": 184,
+     "end_line": 211
+    }
+   ],
+   "id": "fallback",
+   "detail": "Used when the fetch throws, returns a non OK status or yields no rows."
+  },
+  {
+   "from": "api",
+   "to": "rules",
+   "label": "Run rule",
+   "citations": [
+    {
+     "path": "apps/api/src/index.ts",
+     "line": 213,
+     "end_line": 214
+    }
+   ],
+   "variant": "emphasis",
+   "id": "run"
+  },
+  {
+   "from": "api",
+   "to": "d1",
+   "label": "Read and write",
+   "citations": [
+    {
+     "path": "apps/api/src/index.ts",
+     "line": 216,
+     "end_line": 234
+    },
+    {
+     "path": "apps/api/src/index.ts",
+     "line": 239,
+     "end_line": 247
+    }
+   ],
+   "variant": "emphasis",
+   "id": "store"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "rose",
+   "title": "Rejected early",
+   "items": [
+    "Body over 512 KiB: 413.",
+    "Over 120 requests a minute per session: 429.",
+    "An unknown rule id: 400."
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Data honesty",
+   "items": [
+    "The hosted Worker got 403 from Binance when checked, so it serves synthetic candles.",
+    "No orders are placed and no alert is delivered."
+   ]
+  }
+ ]
+}
