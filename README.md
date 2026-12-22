@@ -11,12 +11,12 @@ MarketMesh AI is a demo market dashboard that runs fixed, readable signal rules 
 
 Market watchers need to see *why* a signal fired, not just a green arrow. MarketMesh pairs a watchlist of several asset types with transparent, versioned rules and a record of the evidence.
 
-**Live application: https://bamaboy101.github.io/marketmesh-ai/** (open it in any browser, with no login, installation or local server)
+**Live application:** https://bamaboy101.github.io/marketmesh-ai/ (open it in any browser, with no login, installation or local server)
 
 | Service | Address |
 |---|---|
 | Frontend | https://bamaboy101.github.io/marketmesh-ai/ |
-| Backend API | https://marketmesh-api.marketmesh-api.workers.dev |
+| Backend API (base address, no page at its root) | `https://marketmesh-api.marketmesh-api.workers.dev` |
 | API health | https://marketmesh-api.marketmesh-api.workers.dev/api/health |
 
 ## Contents
@@ -204,7 +204,7 @@ Technologies: React (CDN) and Tailwind frontend, Cloudflare Worker (Hono), Cloud
 Recorded browser acceptance run: https://github.com/Bamaboy101/marketmesh-ai/actions/runs/43515482299
 
 All runs, with Playwright reports, screenshots and network and console diagnostics while artifacts are retained:
-**https://github.com/Bamaboy101/marketmesh-ai/actions**
+https://github.com/Bamaboy101/marketmesh-ai/actions
 
 ## License
 
